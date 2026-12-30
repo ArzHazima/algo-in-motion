@@ -5,6 +5,7 @@ import { bfs } from '../src/algorithms/bfs.ts';
 import { algorithms } from '../src/algorithms/catalog.ts';
 import { dfs } from '../src/algorithms/dfs.ts';
 import { dijkstra } from '../src/algorithms/dijkstra.ts';
+import { floydWarshall } from '../src/algorithms/floydWarshall.ts';
 import { fordFulkerson } from '../src/algorithms/fordFulkerson.ts';
 import { kruskal } from '../src/algorithms/kruskal.ts';
 import { prim } from '../src/algorithms/prim.ts';
@@ -152,6 +153,27 @@ describe('מסלולים קצרים מול כוח גס', () => {
   });
 });
 
+describe('Floyd-Warshall מול כוח גס', () => {
+  it('כל הזוגות, כולל מעגלים שליליים', () => {
+    let cycles = 0;
+    for (const seed of seeds(1500)) {
+      const graph = randomGraph(seed, { directed: true, min: -3, max: 9 });
+      const result = solve(floydWarshall, graph);
+      // מעגל שלילי בכל מקום בגרף, לא רק מהמקור
+      const expected = ids(graph).some((source) => bruteNegativeCycle({ ...graph, source }));
+      expect(result.hasCycle, `seed ${seed}`).toBe(expected);
+      if (expected) cycles++;
+      else {
+        for (const source of ids(graph)) {
+          expect(result.matrix![source], `seed ${seed}`).toEqual(bruteDistances({ ...graph, source }));
+        }
+      }
+    }
+    expect(cycles).toBeGreaterThan(100);
+    expect(cycles).toBeLessThan(1400);
+  });
+});
+
 describe('סדר ומעגלים מול כוח גס', () => {
   const graphs = seeds(1500).map((seed) => randomGraph(seed, { directed: true }));
 
@@ -276,7 +298,7 @@ describe('צעדים, שאלות ודוגמאות', () => {
   const cases = algorithms.flatMap((def) => def.examples.map((e) => [def.id, e.id, def, e] as const));
 
   it('לכל אלגוריתם לפחות שלוש דוגמאות', () => {
-    expect(algorithms).toHaveLength(9);
+    expect(algorithms).toHaveLength(10);
     for (const def of algorithms) expect(def.examples.length).toBeGreaterThanOrEqual(3);
   });
 
@@ -305,7 +327,7 @@ describe('צעדים, שאלות ודוגמאות', () => {
         }
       }
     }
-  });
+  }, 30_000);
 
   it('המקרים המיוחדים נשארים מיוחדים גם אחרי מספרים חדשים', () => {
     const random = rng(99);
@@ -322,6 +344,8 @@ describe('צעדים, שאלות ודוגמאות', () => {
       expect(solve(bellmanFord, cycle.randomize!(random)).hasCycle).toBe(true);
       expect(fordFulkerson(cancel.randomize!(random)).some((s) => s.phase === 4)).toBe(true);
     }
+    const negativeLoop = special('floyd-warshall', 'cycle');
+    for (let i = 0; i < 50; i++) expect(solve(floydWarshall, negativeLoop.randomize!(random)).hasCycle).toBe(true);
     expect(solve(topological, special('topological', 'cycle').graph).hasCycle).toBe(true);
     expect(solve(dfs, special('dfs', 'dag').graph).hasCycle).toBe(false);
   });

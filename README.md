@@ -17,6 +17,7 @@
 | מה המסלול הקצר ביותר? | [BFS](https://arzhazima.github.io/algo-in-motion/#bfs) | אין משקלים |
 | | [Dijkstra](https://arzhazima.github.io/algo-in-motion/#dijkstra) | משקלים לא שליליים |
 | | [Bellman-Ford](https://arzhazima.github.io/algo-in-motion/#bellman-ford) | יש משקלים שליליים, ומגלה מעגל שלילי |
+| | [Floyd-Warshall](https://arzhazima.github.io/algo-in-motion/#floyd-warshall) | מרחקים בין כל הזוגות |
 | מה הסדר, ויש מעגלים? | [DFS](https://arzhazima.github.io/algo-in-motion/#dfs) | האם יש מעגל, זמני כניסה וסיום |
 | | [Topological Sort](https://arzhazima.github.io/algo-in-motion/#topological) | מי בא לפני מי |
 | | [SCC (Kosaraju)](https://arzhazima.github.io/algo-in-motion/#scc) | מי מגיע למי ובחזרה |
@@ -29,7 +30,7 @@
 - **שלוש דוגמאות:** קלה, גדולה ומקרה מיוחד.
 - **שליטה בקצב:** הבא, הקודם, נגן ומההתחלה.
 - **הסבר לכל צעד** במשפט אחד, עם סימון השלב הנוכחי.
-- **מבנה הנתונים בזמן אמת:** תור, מחסנית או רשימת קשתות.
+- **מבנה הנתונים בזמן אמת:** תור, מחסנית, רשימת קשתות או מטריצה.
 - **טבלת מעקב** כמו שכותבים במבחן.
 - **כרטיס "לזכור":** מתי משתמשים וזמן ריצה.
 - **מצב ניחוש:** לפני צעדים חשובים לוחצים על הצומת או הקשת הבאים, ומקבלים משוב.
@@ -44,6 +45,7 @@
 - שכנים וצמתי התחלה נסרקים לפי א״ב, וכך נשבר גם תיקו.
 - Dijkstra לא מעדכן צומת שכבר ננעל.
 - Bellman-Ford סורק את הקשתות בסדר שבו הן מוצגות, ועוצר אחרי סיבוב בלי שינוי.
+- Floyd-Warshall עובר על k, i, j לפי א״ב, ומדלג על זוגות שבהם אין מסלול דרך k.
 - Topological Sort ו־SCC מבוססים על זמני הסיום של DFS.
 - Ford-Fulkerson מחפש מסלול משפר ב־DFS (לא Edmonds-Karp).
 

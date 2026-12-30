@@ -1,7 +1,7 @@
 import { edgeId } from './graph.ts';
 import type { Cell, EdgeState, Graph, NodeId, NodeState, Step } from './types.ts';
 
-type Extras = Partial<Pick<Step, 'quiz' | 'travel' | 'now' | 'structure' | 'extra' | 'result'>>;
+type Extras = Partial<Pick<Step, 'quiz' | 'travel' | 'now' | 'structure' | 'extra' | 'matrix' | 'result'>>;
 
 export const byNode = <T>(graph: Graph, value: (id: NodeId) => T): Record<NodeId, T> =>
   Object.fromEntries(graph.nodes.map((n) => [n.id, value(n.id)]));
@@ -15,8 +15,9 @@ export function createRecorder(graph: Graph) {
   const edgeLabels: Record<string, string> = {};
   const steps: Step[] = [];
   const rows: Cell[][] = [];
-  /** בונה מחדש את השורה הנוכחית בכל צילום. שורות קודמות קפואות */
-  let render: (() => Cell[]) | null = null;
+  /** בונה מחדש את השורות הנוכחיות בכל צילום. שורות קודמות קפואות */
+  let render: (() => Cell[][]) | null = null;
+  let start = 0;
 
   const rec = {
     nodeStates,
@@ -27,11 +28,16 @@ export function createRecorder(graph: Graph) {
     steps,
     reversed: false,
     row(build: () => Cell[]) {
+      rec.block(() => [build()]);
+    },
+    /** כמה שורות שמתעדכנות יחד, למשל מטריצה */
+    block(build: () => Cell[][]) {
       render = build;
-      rows.push([]);
+      start = rows.length;
+      rows.push(...build());
     },
     push(phase: number, text: string, extras: Extras = {}) {
-      if (render) rows[rows.length - 1] = render();
+      if (render) rows.splice(start, rows.length - start, ...render());
       steps.push({
         structure: [],
         ...extras,

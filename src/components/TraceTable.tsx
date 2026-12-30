@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Cell } from '../core/types.ts';
 
-export function TraceTable({ columns, rows, hint }: { columns: string[]; rows: Cell[][]; hint: string }) {
+export function TraceTable({ columns, rows, hint, ltr }: { columns: string[]; rows: Cell[][]; hint: string; ltr?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // גוללים רק את הטבלה, לא את כל הדף
@@ -14,11 +14,16 @@ export function TraceTable({ columns, rows, hint }: { columns: string[]; rows: C
       <h2>טבלת מעקב</h2>
       <p className="hint">
         {hint}
-        <span className="key current">מטפלים בו עכשיו</span>
-        <span className="key done">סיימנו איתו</span>
+        {/* בטבלת מטריצות אין תאים צבועים, ולכן אין מקרא */}
+        {!ltr && (
+          <>
+            <span className="key current">מטפלים בו עכשיו</span>
+            <span className="key done">סיימנו איתו</span>
+          </>
+        )}
       </p>
       <div className="table-scroll" ref={box}>
-        <table>
+        <table dir={ltr ? 'ltr' : undefined}>
           <thead>
             <tr>
               {columns.map((column, i) => (

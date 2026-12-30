@@ -1,8 +1,10 @@
+import { ltr } from '../core/graph.ts';
 import type { Algorithm, Graph } from '../core/types.ts';
 import { bellmanFordExamples } from '../examples/bellmanFord.ts';
 import { bfsExamples } from '../examples/bfs.ts';
 import { dijkstraExamples } from '../examples/dijkstra.ts';
 import { flowExamples } from '../examples/flow.ts';
+import { floydWarshallExamples } from '../examples/floydWarshall.ts';
 import { kruskalExamples, primExamples } from '../examples/mst.ts';
 import { dfsExamples, sccExamples, topologicalExamples } from '../examples/order.ts';
 import type { Example } from '../examples/types.ts';
@@ -10,6 +12,7 @@ import { bellmanFord } from './bellmanFord.ts';
 import { bfs } from './bfs.ts';
 import { dfs } from './dfs.ts';
 import { dijkstra } from './dijkstra.ts';
+import { floydWarshall } from './floydWarshall.ts';
 import { fordFulkerson } from './fordFulkerson.ts';
 import { kruskal } from './kruskal.ts';
 import { prim } from './prim.ts';
@@ -17,7 +20,7 @@ import { scc } from './scc.ts';
 import { topological } from './topological.ts';
 
 export interface StructureInfo {
-  kind: 'queue' | 'priority' | 'stack' | 'list';
+  kind: 'queue' | 'priority' | 'stack' | 'list' | 'matrix';
   title: string;
   hint: string;
   /** רשימה שנייה (step.extra) */
@@ -27,7 +30,7 @@ export interface StructureInfo {
 export interface AlgorithmDef {
   id: string;
   structure: StructureInfo;
-  table: { columns: (graph: Graph) => string[]; hint: string };
+  table: { columns: (graph: Graph) => string[]; hint: string; ltr?: boolean };
   run: Algorithm;
   /** שלבי האלגוריתם במילים. step.phase מצביע לכאן */
   phases: { title: string; text: string }[];
@@ -108,6 +111,26 @@ const bellmanFordDef: AlgorithmDef = {
     sentence: 'מעדכנים את כל הקשתות V−1 פעמים, ועוד סיבוב אחד כדי לגלות מעגל שלילי.',
     when: 'מסלול קצר ביותר כשיש משקלים שליליים, או כשצריך לדעת אם יש מעגל שלילי.',
     time: 'O(V·E)',
+  },
+};
+
+const floydWarshallDef: AlgorithmDef = {
+  id: 'floyd-warshall',
+  structure: { kind: 'matrix', title: 'מטריצת המרחקים', hint: 'שורה: מאיפה. עמודה: לאן.' },
+  table: { columns: (g) => ['k', 'שורה', ...ids(g)], ltr: true, hint: 'מטריצה שלמה לכל k. קו תחתון: השתנה בסיבוב' },
+  run: floydWarshall,
+  phases: [
+    { title: 'מתחילים', text: '0 באלכסון, משקל לקשת ישירה, אינסוף לכל השאר.' },
+    { title: 'צומת ביניים חדש', text: 'לכל k לפי הסדר: מותר עכשיו לעבור גם דרכו.' },
+    { title: 'יש שיפור', text: `אם ${ltr('d[i][k]+d[k][j]')} קטן מ-${ltr('d[i][j]')}, מעדכנים.` },
+    { title: 'אין שיפור', text: 'הדרך דרך k לא קצרה יותר.' },
+    { title: 'בודקים את האלכסון', text: 'ערך שלילי באלכסון מעיד על מעגל שלילי.' },
+  ],
+  examples: floydWarshallExamples,
+  remember: {
+    sentence: 'שלוש לולאות, ו-k בחוץ: האם כדאי לעבור דרך k?',
+    when: 'מרחקים קצרים בין כל הזוגות, גם עם משקלים שליליים. מתאים לגרף קטן או צפוף.',
+    time: 'O(V³)',
   },
 };
 
@@ -245,6 +268,7 @@ export const menu: { title: string; items: MenuItem[] }[] = [
       item('BFS', 'אין משקלים', bfsDef),
       item('Dijkstra', 'משקלים לא שליליים', dijkstraDef),
       item('Bellman-Ford', 'יש משקלים שליליים, מגלה גם מעגל שלילי', bellmanFordDef),
+      item('Floyd-Warshall', 'מכל צומת לכל צומת', floydWarshallDef),
     ],
   },
   {

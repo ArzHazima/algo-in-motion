@@ -42,6 +42,13 @@ export interface Cell {
   changed?: boolean;
 }
 
+export interface MatrixCell {
+  v: string;
+  /** target = התא שבודקים, via = שני חצאי המסלול, axis = השורה והעמודה של k */
+  mark?: 'target' | 'via' | 'axis';
+  changed?: boolean;
+}
+
 export interface Quiz {
   question: string;
   target: 'node' | 'edge';
@@ -62,6 +69,8 @@ export interface Travel {
 /** תוצאת הריצה, בצעד האחרון בלבד. משמשת את הבדיקות */
 export interface Result {
   dist?: Record<NodeId, number>;
+  /** מרחקים בין כל הזוגות */
+  matrix?: Record<NodeId, Record<NodeId, number>>;
   parent?: Record<NodeId, NodeId | null>;
   hasCycle?: boolean;
   order?: NodeId[];
@@ -96,6 +105,8 @@ export interface Step {
   /** רשימה שנייה, למשל התוצאה שנבנית */
   extra?: StructureItem[];
   table: Cell[][];
+  /** מטריצת המרחקים הנוכחית, שורה ועמודה לפי סדר הצמתים */
+  matrix?: MatrixCell[][];
   result?: Result;
 }
 

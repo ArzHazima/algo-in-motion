@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { StructureInfo } from '../algorithms/catalog.ts';
 import { ltr } from '../core/graph.ts';
-import type { StructureItem } from '../core/types.ts';
+import type { MatrixCell, StructureItem } from '../core/types.ts';
 
 interface Props {
   info: StructureInfo;
@@ -10,6 +10,9 @@ interface Props {
   previous?: StructureItem[];
   extra?: StructureItem[];
   now?: string;
+  matrix?: MatrixCell[][];
+  /** כותרות השורות והעמודות של המטריצה */
+  labels?: string[];
   /** בזמן שאלה לא ממיינים ולא מסמנים את הבא, כדי לא לגלות את התשובה */
   asking: boolean;
 }
@@ -51,7 +54,7 @@ function useSlide() {
 
 function describe(kind: StructureInfo['kind'], previous: StructureItem[] | undefined, items: StructureItem[]) {
   const fresh = new Set<string>();
-  if (!previous || kind === 'list') return { text: '', fresh };
+  if (!previous || kind === 'list' || kind === 'matrix') return { text: '', fresh };
   const before = new Map(previous.map((i) => [i.id, i.sub]));
   const now = new Set(items.map((i) => i.id));
   const where = kind === 'stack' ? 'נכנס לראש המחסנית' : 'נכנס לסוף התור';
@@ -74,10 +77,11 @@ const ENDS: Record<StructureInfo['kind'], [string, string]> = {
   stack: ['ראש המחסנית', 'תחתית'],
   priority: ['← הקטן ביותר, יוצא הבא', ''],
   list: ['', ''],
+  matrix: ['', ''],
 };
-const EMPTY: Record<StructureInfo['kind'], string> = { queue: 'התור ריק', stack: 'המחסנית ריקה', priority: 'התור ריק', list: '—' };
+const EMPTY: Record<StructureInfo['kind'], string> = { queue: 'התור ריק', stack: 'המחסנית ריקה', priority: 'התור ריק', list: '—', matrix: '—' };
 
-export function StructureView({ info, items, previous, extra, now, asking }: Props) {
+export function StructureView({ info, items, previous, extra, now, matrix, labels, asking }: Props) {
   const box = useSlide();
   const { kind } = info;
   const scramble = asking && kind === 'priority';
@@ -97,7 +101,7 @@ export function StructureView({ info, items, previous, extra, now, asking }: Pro
       <h2>{info.title}</h2>
       <p className="hint">{scramble ? 'בזמן שאלה הסדר הוא לפי א״ב: מצאו בעצמכם את המינימום.' : info.hint}</p>
       <div className="now">
-        <span>מטפלים עכשיו:</span>
+        <span>{kind === 'matrix' ? 'צומת הביניים k:' : 'מטפלים עכשיו:'}</span>
         {now ? (
           <span key={now} className="chip current" data-chip={now}>
             <b>{now}</b>
@@ -106,13 +110,35 @@ export function StructureView({ info, items, previous, extra, now, asking }: Pro
           <span>אף אחד</span>
         )}
       </div>
-      {kind !== 'list' && (
+      {kind === 'matrix' && (
+        <table className="matrix" dir="ltr">
+          <thead>
+            <tr>
+              <th />
+              {labels?.map((id) => <th key={id}>{id}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {matrix?.map((row, r) => (
+              <tr key={r}>
+                <th>{labels?.[r]}</th>
+                {row.map((cell, c) => (
+                  <td key={c} className={`${cell.mark ?? ''} ${cell.changed ? 'changed' : ''}`}>
+                    {cell.v}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {kind !== 'list' && kind !== 'matrix' && (
         <div className="ends" dir="ltr">
           <span dir="rtl">{start}</span>
           <span dir="rtl">{end}</span>
         </div>
       )}
-      <div className="structure" dir="ltr">
+      {kind !== 'matrix' && <div className="structure" dir="ltr">
         {shown.length === 0 && (
           <span className="empty" dir="rtl">
             {EMPTY[kind]}
@@ -121,8 +147,8 @@ export function StructureView({ info, items, previous, extra, now, asking }: Pro
         {shown.map((item, i) =>
           chip(item, `${i === 0 && !asking && kind !== 'list' ? 'head' : ''} ${fresh.has(item.id) ? 'fresh' : ''}`),
         )}
-      </div>
-      {kind !== 'list' && (
+      </div>}
+      {kind !== 'list' && kind !== 'matrix' && (
         <p className="event" aria-live="polite">
           {text}
         </p>

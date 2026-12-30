@@ -154,7 +154,7 @@ export function AlgorithmPage({ def, guess, onGuess }: Props) {
               <p className="explain">{step.text}</p>
             </div>
           </section>
-          <TraceTable columns={def.table.columns(graph)} rows={step.table} hint={def.table.hint} />
+          <TraceTable columns={def.table.columns(graph)} rows={step.table} hint={def.table.hint} ltr={def.table.ltr} />
         </div>
 
         <aside className="side">
@@ -164,6 +164,8 @@ export function AlgorithmPage({ def, guess, onGuess }: Props) {
             previous={steps[index - 1]?.structure}
             extra={step.extra}
             now={step.now}
+            matrix={step.matrix}
+            labels={graph.nodes.map((n) => n.id)}
             asking={!!quiz}
           />
           <PhaseList phases={def.phases} active={step.phase} />
